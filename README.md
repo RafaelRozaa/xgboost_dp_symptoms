@@ -113,16 +113,6 @@ Alvo binário resultante: **1.473 positivos (72,6%)** e **555 negativos (27,4%)*
 - **Bangladesh Mental Health Dataset** (Zenodo - validação externa)
    https://zenodo.org/records/17066559
 
-**Arquivos esperados em `/content/`:**
-
-```text
-/content/
-├── Stress.csv
-├── Anxiety.csv
-├── Depression.csv
-└── Combined Dataset final.csv
-```
-
 ---
 
 ## Modelo de Aprendizado de Máquina
@@ -293,7 +283,7 @@ com $\pi_{\text{ext}}$ estimado iterativamente como a média de $\hat{p}^{\text{
 - **Proporção 70/15/15:** treino (1.420), validação (304), teste (304).
 - **Early stopping** monitorado no conjunto de validação `best_iteration = 39`, `n_boosted_rounds = 79`.
 - **Threshold operacional** escolhido **apenas na validação interna** por MCC (capacidade restrita a $\{0{,}01, \dots, 0{,}90\}$) e então **congelado e herdado** para o teste e para a validação externa.
-- **Curva operacional descritiva:** para cada capacidade $c$, threshold = quantil $1-c$ de $\hat{p}_{\text{val}}$, avaliado em $\hat{p}_{\text{test}}$, produzindo `recall`, `precision`, `F1`, `MCC`, `NNT`, `lift`.
+- **Curva operacional descritiva:** para cada capacidade $c$, threshold = quantil $1-c$ de $\hat{p}_{\text{val}}$, avaliado em $\hat{p}_{\text{test}}$, produzindo `recall`, `precision`, `F1`, `MCC`, `NNS`, `lift`.
 - **Validação externa** (Bangladesh): o mesmo `preprocess` e o mesmo `model` são aplicados a `ext_eng[FEAT_ALL]`; o **threshold externo é fixo a priori** ($\tau_{\text{ext}} = 0{,}50$, análogo ao PHQ-9 ≥ 10) e **não depende de nenhum dado do domínio externo** — decisão motivada pelo diagnóstico de *covariate shift* severo (ver abaixo).
 
 ### Medidas de desempenho
@@ -306,7 +296,7 @@ com $\pi_{\text{ext}}$ estimado iterativamente como a média de $\hat{p}^{\text{
 | Calibração | **ECE** (Expected Calibration Error) | Média ponderada do gap por bin |
 | Classificação (threshold) | **Acurácia, Precisão, Recall, F1** | Matriz de confusão |
 | Classificação (desequilíbrio) | **MCC**, **Balanced Accuracy** | Coeficientes robustos |
-| Utilidade clínica | **NNT** (Number Needed to Treat) | $(TP+FP)/\max(TP,1)$ |
+| Utilidade clínica | **NNS** (Number Needed to Screen) | $(TP+FP)/\max(TP,1)$ |
 | Ganho sobre a prevalência | **Lift** | precisão / prevalência |
 | Auditoria de leakage | **Informação Mútua** | `mutual_info_classif` máx. < 0,9 |
 
@@ -361,7 +351,7 @@ A Capacidade operacional escolhida na validação (por MCC) foi **60,0%** → th
 | **MCC** | 0,5579 |
 | Positivos preditos | 174 / 304 (57,2%) |
 | True Positives (TP) | 166 |
-| **NNT** | 1,05 |
+| **NNS** | 1,05 |
 
 ####  **Curva operacional (recall @ threshold herdado vs. auto-referenciado no teste):**
 
@@ -374,7 +364,7 @@ A Capacidade operacional escolhida na validação (por MCC) foi **60,0%** → th
 | 80% | 0,5118 | 0,9071 | 0,9469 | −0,0398 |
 | 90% | 0,3172 | 0,9735 | 0,9779 | −0,0044 |
 
-A capacidade de **60%** produz o melhor equilíbrio MCC na validação, com **recall de 0,73** no teste interno, capturando ~73% dos casos de depressão moderada a grave com **precisão de 0,95** na classe positiva. O NNT ≈ 1,05 significa que, em média, **cada ~1 paciente sinalizado como positivo corresponde a 1 caso verdadeiro**.
+A capacidade de **60%** produz o melhor equilíbrio MCC na validação, com **recall de 0,73** no teste interno, capturando ~73% dos casos de depressão moderada a grave com **precisão de 0,95** na classe positiva. O NNS ≈ 1,05 significa que, em média, **cada ~1 paciente sinalizado como positivo corresponde a 1 caso verdadeiro**.
 
 ####  **Ranking de Informação Mútua (top-5, treino):**
 
@@ -400,7 +390,7 @@ As features mais informativas são **agregados de ansiedade (GAD)**, seguidos po
 | MCC (threshold 0,50) | **0,7755** |
 | Recall | 0,9818 |
 | Precision | 0,6429 |
-| NNT | 1,56 |
+| NNS | 1,56 |
 
 #### **Diagnóstico de shift no domínio externo:**
 
@@ -464,7 +454,7 @@ git clone https://github.com/<usuario>/<repo>.git
 ### Execução
 
 1. Abra `LLM-XGBoost.ipynb` no Jupyter ou no Google Colab.
-2. Baixe os datasets na pasta data e coloque-os em `/content/`.
+2. Baixe os datasets nos links e coloque-os em `/content/`.
 3. Para primeira execução, descomente o comando de instalação
 ```bash
 !pip install -q xgboost scikit-learn pandas numpy scipy matplotlib seaborn
@@ -483,11 +473,6 @@ jupyter notebook LLM-XGBoost.ipynb
 .
 ├── README.md
 ├── LLM-XGBoost.ipynb        # Notebook principal
-└── data/
-    ├── Stress.csv
-    ├── Anxiety.csv
-    ├── Depression.csv
-    └── Combined Dataset final.csv
 ```
 
 ## Referências
